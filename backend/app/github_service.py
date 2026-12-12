@@ -55,7 +55,7 @@ async def fetch_open_issues(owner: str, repo: str, limit: int = 25) -> list[Issu
     url = f"https://api.github.com/repos/{owner}/{repo}/issues"
     params = {"state": "open", "per_page": limit, "sort": "updated", "direction": "desc"}
 
-    async with httpx.AsyncClient(timeout=20.0) as client:
+    async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
         resp = await client.get(url, headers=_github_headers(), params=params)
         if resp.status_code != 200:
             raise RuntimeError(
@@ -82,7 +82,7 @@ async def fetch_open_issues(owner: str, repo: str, limit: int = 25) -> list[Issu
 
 async def fetch_single_issue(owner: str, repo: str, issue_number: int) -> IssueSummary:
     url = f"https://api.github.com/repos/{owner}/{repo}/issues/{issue_number}"
-    async with httpx.AsyncClient(timeout=20.0) as client:
+    async with httpx.AsyncClient(timeout=20.0, follow_redirects=True) as client:
         resp = await client.get(url, headers=_github_headers())
         if resp.status_code != 200:
             raise RuntimeError(
@@ -97,7 +97,6 @@ async def fetch_single_issue(owner: str, repo: str, issue_number: int) -> IssueS
         labels=[lbl["name"] for lbl in item.get("labels", []) if "name" in lbl],
         html_url=item.get("html_url", ""),
     )
-
 
 def list_repo_files(repo_path: Path, max_files: int = 400) -> list[str]:
     ignored = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", "graphify-out"}
