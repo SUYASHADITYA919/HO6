@@ -10,9 +10,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@babel/parser": "^8.1.7",
     "@xyflow/react": "^13.1.0",
+    "axios": "^1.22.0",
+    "lucide-react": "^1.91.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "react-syntax-highlighter": "^16.1.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
