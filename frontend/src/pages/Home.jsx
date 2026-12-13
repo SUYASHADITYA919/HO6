@@ -7,6 +7,8 @@ import "../App.css";
 function Home() {
   const navigate = useNavigate();
   const [repoUrl, setRepoUrl] = useState("");
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
 
 const handleAnalyze = async () => {
   if (!repoUrl.trim()) {
@@ -19,10 +21,24 @@ const handleAnalyze = async () => {
     return;
   }
 
-  navigate("/issues", {
-    state: { repoUrl: repoUrl.trim() }
-  });
+  setIsAnalyzing(true);
+
+  try {
+    const result = await analyzeRepo(repoUrl.trim());
+
+    navigate("/issues", {
+      state: {
+        repoUrl: repoUrl.trim(),
+        repoId: result.repo_id
+      }
+    });
+  } catch (error) {
+    alert(error.message || "Repository analysis failed.");
+  } finally {
+    setIsAnalyzing(false);
+  }
 };
+
 
   return (
     <div className="home-page">
@@ -64,9 +80,10 @@ const handleAnalyze = async () => {
               onChange={(e) => setRepoUrl(e.target.value)}
             />
 
-            <button onClick={handleAnalyze}>
-              Analyze <ArrowRight size={17} />
-            </button>
+           <button onClick={handleAnalyze} disabled={isAnalyzing}>
+  {isAnalyzing ? "Analyzing..." : "Analyze"}
+  {!isAnalyzing && <ArrowRight size={17} />}
+</button>
           </div>
 
           <p className="input-hint">

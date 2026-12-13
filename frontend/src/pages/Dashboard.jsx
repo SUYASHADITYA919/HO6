@@ -1,4 +1,5 @@
-
+import { useEffect, useState } from "react";
+import { traceIssue } from "../api";
 import AnalysisComparison from "../components/AnalysisComparison";
 import ImplementationRoadmap from "../components/ImplementationRoadmap";
 import GraphView from "../components/GraphView";
@@ -14,7 +15,48 @@ function Dashboard() {
   const navigate = useNavigate();
 
   const issue = location.state?.issue;
-  const repoUrl = location.state?.repoUrl || "";
+const repoUrl = location.state?.repoUrl || "";
+const repoId = location.state?.repoId || "";
+
+const [traceData, setTraceData] = useState(null);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
+
+useEffect(() => {
+  let cancelled = false;
+
+  async function loadTrace() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const result = await traceIssue(repoId, issue.number);
+
+      if (!cancelled) {
+        setTraceData(result);
+      }
+    } catch (err) {
+      if (!cancelled) {
+        setError(err.message || "Unable to analyze issue.");
+      }
+    } finally {
+      if (!cancelled) {
+        setLoading(false);
+      }
+    }
+  }
+
+  if (repoId && issue?.number) {
+    loadTrace();
+  } else {
+    setError("Repository information is missing. Please analyze the repository again.");
+    setLoading(false);
+  }
+
+  return () => {
+    cancelled = true;
+  };
+}, [repoId, issue?.number]);
 
   if (!issue) {
     return (
@@ -58,9 +100,16 @@ function Dashboard() {
             />
           </section>
 
-          <ImplementationRoadmap />
-
-          <AnalysisComparison />
+          {loading ? (
+  <p>Generating AI analysis... Please wait.</p>
+) : error ? (
+  <p className="error-message">{error}</p>
+) : traceData ? (
+  <>
+    <ImplementationRoadmap />
+    <AnalysisComparison traceData={traceData} />
+  </>
+) : null}
         </div>
       </main>
     </div>
