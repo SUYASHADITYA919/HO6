@@ -79,6 +79,8 @@ class PlainLLMComparison(BaseModel):
     missed_graph_files: list[str] = Field(default_factory=list)
     ground_truth_score: int = 0
     reasoning_summary: str = ""
+    roadmap_source: Literal["llm", "deterministic_fallback"] = "deterministic_fallback"
+    baseline_source: Literal["llm", "heuristic_fallback"] = "heuristic_fallback"
 
 
 class BlastRadiusMetrics(BaseModel):

@@ -38,7 +38,8 @@ async def _call_llm_json(system_prompt: str, user_prompt: str) -> dict[str, Any]
                 return None
             data = resp.json()
             content = data["choices"][0]["message"]["content"]
-            return json.loads(content)
+            parsed = json.loads(content)
+            return parsed if isinstance(parsed, dict) else None
     except Exception:
         return None
 
@@ -114,14 +115,17 @@ async def generate_grounded_roadmap_and_comparison(
         }
     )
 
+    roadmap_source = "deterministic_fallback"
     llm_data = await _call_llm_json(sys_prompt, usr_prompt)
     if llm_data and isinstance(llm_data.get("roadmap"), list):
         root_files = [f for f in llm_data.get("root_cause_files", []) if f in valid_repo_files]
         mod_files = [f for f in llm_data.get("files_to_modify", []) if f in valid_repo_files]
         test_files = [f for f in llm_data.get("dependent_files_to_test", []) if f in valid_repo_files]
 
-        steps = []
+        steps: list[RoadmapStep] = []
         for idx, s in enumerate(llm_data["roadmap"], start=1):
+            if not isinstance(s, dict):
+                continue
             fp = s.get("file_path", "")
             if fp not in valid_repo_files:
                 continue
@@ -135,7 +139,9 @@ async def generate_grounded_roadmap_and_comparison(
                     rationale=s.get("rationale", ""),
                 )
             )
-        if not steps:
+        if steps:
+            roadmap_source = "llm"
+        else:
             root_files, mod_files, test_files, steps = _deterministic_fallback_roadmap(issue, nodes)
     else:
         root_files, mod_files, test_files, steps = _deterministic_fallback_roadmap(issue, nodes)
@@ -156,10 +162,14 @@ async def generate_grounded_roadmap_and_comparison(
     plain_data = await _call_llm_json(plain_sys, plain_usr)
 
     if plain_data and isinstance(plain_data.get("predicted_files"), list):
+        baseline_source = "llm"
         predicted = [str(p) for p in plain_data["predicted_files"]][:6]
-        summary = str(plain_data.get("reasoning_summary", "Predicted from flat text similarity without call-graph traversal."))
+        raw_summary = str(
+            plain_data.get("reasoning_summary", "Predicted from flat text similarity without call-graph traversal.")
+        )
+        summary = f"[Live LLM Baseline] {raw_summary}"
     else:
-        # Simulated flat-keyword guess when offline/no API key so comparison tab always works
+        baseline_source = "heuristic_fallback"
         title_words = {w.lower() for w in issue.title.split() if len(w) > 3}
         predicted = [
             f for f in all_repo_files if any(w in f.lower() for w in title_words)
@@ -167,7 +177,10 @@ async def generate_grounded_roadmap_and_comparison(
         if not predicted and all_repo_files:
             predicted = [all_repo_files[0]]
         predicted.append("src/utils/legacy_handler.py")
-        summary = "Flat lexical match without Graphify AST edges; misses indirect callers and guesses non-existent paths."
+        summary = (
+            "[Heuristic Fallback - No Live LLM Response] Flat lexical match without Graphify AST edges; "
+            "misses indirect callers and includes a simulated unverified path."
+        )
 
     verified_existing = [f for f in predicted if f in valid_repo_files]
     hallucinated = [f for f in predicted if f not in valid_repo_files]
@@ -175,7 +188,11 @@ async def generate_grounded_roadmap_and_comparison(
 
     target_set = set(root_files + mod_files) or set(subgraph_files[:3])
     overlap = len(set(verified_existing) & target_set)
-    score = int(round((overlap / max(1, len(target_set))) * 100)) if not hallucinated else max(10, int(round((overlap / max(1, len(target_set))) * 70)))
+    score = (
+        int(round((overlap / max(1, len(target_set))) * 100))
+        if not hallucinated
+        else max(10, int(round((overlap / max(1, len(target_set))) * 70)))
+    )
 
     comparison = PlainLLMComparison(
         predicted_files=predicted,
@@ -184,5 +201,7 @@ async def generate_grounded_roadmap_and_comparison(
         missed_graph_files=missed,
         ground_truth_score=score,
         reasoning_summary=summary,
+        roadmap_source=roadmap_source,
+        baseline_source=baseline_source,
     )
     return root_files, mod_files, test_files, steps, comparison
