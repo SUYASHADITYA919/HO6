@@ -1005,3 +1005,294 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==================================
+   TRUETRACE - LIGHT GREEN THEME
+================================== */
+
+body {
+  background: #F3F7F3 !important;
+  color: #26352C !important;
+}
+
+/* Main page backgrounds */
+.home-page,
+.issues-page,
+.dashboard-page {
+  background:
+    radial-gradient(ellipse at 50% 0%, #DCEFE1 0%, transparent 55%),
+    #F3F7F3 !important;
+}
+
+/* Navigation */
+.navbar {
+  border-bottom: 1px solid #DCE5DC !important;
+}
+
+.brand {
+  color: #174E33 !important;
+}
+
+.brand svg {
+  color: #26834D !important;
+}
+
+.nav-label {
+  color: #647568 !important;
+}
+
+/* Main headings and text */
+.hero-section h1,
+.repo-details h1,
+.dashboard-container h1,
+.dashboard-card h2,
+.issues-heading h2,
+.graph-heading h2,
+.roadmap-header h2,
+.comparison-header h2 {
+  color: #26352C !important;
+}
+
+.hero-section h1 span {
+  color: #21834B !important;
+}
+
+.hero-description,
+.repo-details > p,
+.dashboard-subtitle,
+.graph-heading p {
+  color: #647568 !important;
+}
+
+/* Badges */
+.hero-badge {
+  background: #E4F2E7 !important;
+  border-color: #C7DEC9 !important;
+  color: #246B3E !important;
+}
+
+.section-label,
+.inspector-label {
+  color: #21834B !important;
+}
+
+/* Cards and panels */
+.repo-input-card,
+.issue-card,
+.analyze-footer,
+.dashboard-card,
+.node-inspector,
+.comparison-panel,
+.comparison-card,
+.roadmap-card {
+  background: #FFFFFF !important;
+  border: 1px solid #DCE5DC !important;
+  box-shadow: 0 5px 20px rgba(30, 70, 40, 0.05);
+}
+
+.repo-input-card label {
+  color: #405347 !important;
+}
+
+/* Input fields */
+.input-wrapper,
+.issue-search {
+  background: #F8FBF8 !important;
+  border-color: #CAD9CC !important;
+  color: #647568 !important;
+}
+
+.input-wrapper input,
+.issue-search input {
+  color: #26352C !important;
+}
+
+.input-wrapper input::placeholder,
+.issue-search input::placeholder {
+  color: #91A195 !important;
+}
+
+.input-wrapper:focus-within,
+.issue-search:focus-within {
+  border-color: #26834D !important;
+}
+
+/* Buttons */
+.input-wrapper button,
+.analyze-issue-button {
+  background: #21834B !important;
+  color: #FFFFFF !important;
+}
+
+.input-wrapper button:hover,
+.analyze-issue-button:hover {
+  background: #176638 !important;
+}
+
+.back-button {
+  border-color: #C9D9CB !important;
+  color: #31533B !important;
+}
+
+.back-button:hover {
+  background: #E5F1E7 !important;
+}
+
+/* Repository details */
+.repo-name {
+  background: #EAF4EC !important;
+  border-color: #D0E2D3 !important;
+  color: #246B3E !important;
+}
+
+/* Issues */
+.issue-card {
+  background: #FFFFFF !important;
+}
+
+.issue-card:hover {
+  border-color: #70B987 !important;
+}
+
+.issue-card.selected {
+  background: #EDF7EF !important;
+  border-color: #26834D !important;
+}
+
+.issue-title h3,
+.issue-number {
+  color: #26352C !important;
+}
+
+.issue-description,
+.issue-bottom,
+.analyze-footer p {
+  color: #647568 !important;
+}
+
+.issue-label {
+  background: #E6F2E8 !important;
+  color: #246B3E !important;
+}
+
+/* Dashboard */
+.dashboard-card > svg {
+  color: #26834D !important;
+}
+
+.dashboard-card p {
+  color: #647568 !important;
+}
+
+.dashboard-card span {
+  color: #21834B !important;
+}
+
+/* Dependency graph */
+.graph-canvas,
+.node-inspector {
+  background: #F8FBF8 !important;
+  border-color: #DCE5DC !important;
+}
+
+.node-inspector h3,
+.node-inspector h4 {
+  color: #26352C !important;
+}
+
+.node-inspector > p {
+  color: #647568 !important;
+}
+
+.node-inspector .node-type {
+  color: #21834B !important;
+}
+
+/* Code preview */
+.code-preview h4 {
+  color: #21834B !important;
+}
+
+.code-preview pre {
+  background: #F1F6F1 !important;
+  border-color: #DCE5DC !important;
+}
+
+.code-preview code {
+  color: #246B3E !important;
+}
+
+/* Roadmap */
+.roadmap-count {
+  background: #E6F2E8 !important;
+  border-color: #C9E1CE !important;
+  color: #246B3E !important;
+}
+
+.roadmap-progress {
+  background: #DCE8DE !important;
+}
+
+.roadmap-progress-fill {
+  background: #21834B !important;
+}
+
+.roadmap-step {
+  background: #F8FBF8 !important;
+  border-color: #DCE5DC !important;
+}
+
+.roadmap-step-title h3 {
+  color: #26352C !important;
+}
+
+.roadmap-step-content > p,
+.roadmap-step-content ul {
+  color: #647568 !important;
+}
+
+.roadmap-step-icon,
+.roadmap-check {
+  color: #21834B !important;
+}
+
+/* Analysis comparison */
+.comparison-icon {
+  background: #E3F1E6 !important;
+  color: #21834B !important;
+}
+
+.comparison-tag {
+  background: #E6F2E8 !important;
+  color: #246B3E !important;
+}
+
+.comparison-section h4 {
+  color: #31533B !important;
+}
+
+.comparison-section p,
+.comparison-section li {
+  color: #647568 !important;
+}
+
+.comparison-limitation {
+  background: #F1F6F1 !important;
+  color: #647568 !important;
+}
+
+/* Supporting text */
+.input-hint,
+.feature-row,
+.demo-note,
+.empty-state,
+.issues-heading > div > p {
+  color: #748477 !important;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}

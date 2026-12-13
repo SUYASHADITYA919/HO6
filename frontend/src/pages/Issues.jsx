@@ -132,10 +132,10 @@ function Issues() {
   return (
     <div className="issues-page">
       <nav className="navbar">
-        <div className="brand">
-          <GitBranch size={25} />
-          <span>RepoGuide</span>
-        </div>
+       <div className="brand">
+  <img src="/favicon-32x32.png" alt="TrueTrace Logo" />
+  <span>TrueTrace</span>
+</div>
 
         <button
           className="back-button"
