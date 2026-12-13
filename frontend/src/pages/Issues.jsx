@@ -19,6 +19,7 @@ function Issues() {
   const navigate = useNavigate();
 
   const repoUrl = location.state?.repoUrl || "";
+  const repoId = location.state?.repoId || "";
 
   const [search, setSearch] = useState("");
   const [issues, setIssues] = useState([]);
@@ -115,19 +116,25 @@ function Issues() {
     issue.title.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleAnalyze = () => {
-    if (!selectedIssue) {
-      alert("Please select an issue first.");
-      return;
-    }
+ const handleAnalyze = () => {
+  if (!selectedIssue) {
+    alert("Please select an issue first.");
+    return;
+  }
 
-    navigate("/dashboard", {
-      state: {
-        issue: selectedIssue,
-        repoUrl: repoUrl
-      }
-    });
-  };
+  if (!repoId) {
+    alert("Repository ID is missing. Please analyze the repository again.");
+    return;
+  }
+
+  navigate("/dashboard", {
+    state: {
+      issue: selectedIssue,
+      repoUrl: repoUrl,
+      repoId: repoId
+    }
+  });
+};
 
   return (
     <div className="issues-page">

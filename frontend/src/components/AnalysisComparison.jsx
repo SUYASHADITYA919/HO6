@@ -7,70 +7,52 @@ import {
   AlertCircle
 } from "lucide-react";
 
-const comparisonData = [
-  {
-    id: "plain",
-    title: "Plain LLM Analysis",
-    subtitle: "Issue description only",
-    icon: Brain,
-    tag: "WITHOUT GRAPH",
-    summary:
-      "The issue description is analyzed without exploring the repository's internal dependencies.",
-    files: [
-      "main.py (possible entry point)",
-      "Related files need manual investigation"
-    ],
-    steps: [
-      "Understand the issue description",
-      "Search for potentially related code",
-      "Investigate dependencies manually",
-      "Implement and test the changes"
-    ],
-    limitation:
-      "May overlook important connections between files."
-  },
-  {
-    id: "graph",
-    title: "Graphify-Informed Analysis",
-    subtitle: "Issue + repository relationships",
-    icon: Network,
-    tag: "WITH GRAPH",
-    summary:
-      "The issue is considered alongside connected files, modules and their dependencies.",
-    files: [
-      "main.py",
-      "auth.py",
-      "database.py",
-      "User model"
-    ],
-    steps: [
-      "Understand the issue",
-      "Identify relevant files through the graph",
-      "Trace connected functions and modules",
-      "Plan changes with dependency context",
-      "Test affected functionality"
-    ],
-    limitation:
-      "Results depend on the accuracy and completeness of the repository graph."
-  }
-];
+function AnalysisComparison({ traceData }) {
+  if (!traceData) return null;
 
-function AnalysisComparison() {
+  const plain = traceData.plain_llm_comparison || {};
+
+  const comparisonData = [
+    {
+      id: "plain",
+      title: "Plain LLM Analysis",
+      subtitle: "Issue description without graph",
+      icon: Brain,
+      tag: "WITHOUT GRAPH",
+      summary:
+        plain.reasoning_summary || "No plain LLM summary was returned.",
+      files: plain.predicted_files || [],
+      steps: [],
+      limitation:
+        "Without repository dependency relationships, relevant connections may be missed."
+    },
+    {
+      id: "graph",
+      title: "Graphify-Informed Analysis",
+      subtitle: "Issue + repository relationships",
+      icon: Network,
+      tag: "WITH GRAPH",
+      summary:
+        "Analysis informed by the repository graph and its connected files.",
+      files: traceData.root_cause_files || [],
+      steps: traceData.roadmap?.map(
+        (step) => step.description || step.title || String(step)
+      ) || [],
+      limitation:
+        "Results depend on the accuracy and completeness of the repository graph."
+    }
+  ];
+
   return (
     <section className="dashboard-card comparison-card">
       <div className="comparison-header">
         <div>
           <h2>Analysis Comparison</h2>
           <p>
-            Compare two approaches to understanding a GitHub issue.
+            Compare plain LLM analysis with graph-informed analysis.
           </p>
         </div>
         <GitCompare size={25} />
-      </div>
-
-      <div className="comparison-demo-notice">
-        <AlertCircle size={16} />
-        Demo comparison — illustrative results, not actual AI output.
       </div>
 
       <div className="comparison-grid">
@@ -103,22 +85,37 @@ function AnalysisComparison() {
                   Relevant Files
                 </h4>
 
-                <ul>
-                  {item.files.map((file) => (
-                    <li key={file}>{file}</li>
-                  ))}
-                </ul>
+                {item.files.length > 0 ? (
+                  <ul>
+                    {item.files.map((file) => (
+                      <li key={file}>{file}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No files were returned by the analysis.</p>
+                )}
               </div>
 
               <div className="comparison-section">
                 <h4>Suggested Approach</h4>
 
-                <ol>
-                  {item.steps.map((step) => (
-                    <li key={step}>{step}</li>
-                  ))}
-                </ol>
+                {item.steps.length > 0 ? (
+                  <ol>
+                    {item.steps.map((step, index) => (
+                      <li key={index}>{step}</li>
+                    ))}
+                  </ol>
+                ) : (
+                  <p>No suggested steps were returned.</p>
+                )}
               </div>
+
+              {item.id === "plain" && (
+                <div className="comparison-section">
+                  <h4>Ground Truth Score</h4>
+                  <p>{plain.ground_truth_score ?? "Not available"}</p>
+                </div>
+              )}
 
               <div className="comparison-limitation">
                 <strong>Limitation:</strong> {item.limitation}
