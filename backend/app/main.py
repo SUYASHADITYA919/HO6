@@ -4,8 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.routes import router
 
 app = FastAPI(
-    title="RepoGuide API",
-    description="Graphify-powered open-source onboarding & issue tracer for HackOdisha 6.0",
+    title="TrueTrace API",
+    description="Zero-hallucination code intelligence, grounded in your repo's graph",
     version="1.0.0",
 )
 
@@ -22,4 +22,9 @@ app.include_router(router)
 
 @app.get("/")
 async def root():
-    return {"message": "RepoGuide backend is running. Visit /docs for OpenAPI UI."}
+    return {"message": "TrueTrace backend is running. Visit /docs for OpenAPI UI."}
+
+
+@app.get("/api/health")
+async def api_health():
+    return {"status": "ok"}

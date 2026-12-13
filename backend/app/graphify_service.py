@@ -4,10 +4,47 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from app.config import settings
 from app.github_service import list_repo_files
 from app.models import CommunitySummary
+
+
+def normalize_github_repo_url(raw_url: str) -> tuple[str, str, str]:
+    """
+    Normalize a GitHub repository URL into:
+    (canonical_url, repo_id, repo_name)
+    Strips query parameters (?utm_source=...), fragments (#...), trailing slashes, and .git.
+    """
+    cleaned = (raw_url or "").strip()
+    if not cleaned:
+        raise ValueError("Repository URL cannot be empty.")
+
+    if not cleaned.startswith(("http://", "https://")):
+        cleaned = f"https://{cleaned}"
+
+    parsed = urlparse(cleaned)
+    host = parsed.netloc.lower()
+    if host.startswith("www."):
+        host = host[4:]
+
+    if host != "github.com":
+        raise ValueError(f"Only github.com repository URLs are supported, got: '{raw_url}'")
+
+    parts = [p for p in parsed.path.strip("/").split("/") if p]
+    if len(parts) < 2:
+        raise ValueError(f"Invalid GitHub repository URL: '{raw_url}'")
+
+    owner = parts[0]
+    repo = parts[1].removesuffix(".git")
+    if not owner or not repo:
+        raise ValueError(f"Invalid GitHub repository owner/name in URL: '{raw_url}'")
+
+    canonical_url = f"https://github.com/{owner}/{repo}"
+    repo_id = f"{owner}__{repo}"
+    repo_name = f"{owner}/{repo}"
+    return canonical_url, repo_id, repo_name
 
 
 def _cache_file(repo_id: str) -> Path:
@@ -88,7 +125,12 @@ def _normalize_graph_payload(raw: dict[str, Any]) -> tuple[list[dict[str, Any]],
         node_type = str(item.get("type") or item.get("kind") or "symbol")
         line_start = item.get("line_start") or item.get("lineno") or item.get("start_line")
         line_end = item.get("line_end") or item.get("end_lineno") or item.get("end_line")
-        community = str(item.get("community") or item.get("cluster") or Path(file_path).parent.as_posix() or "root")
+        community = str(
+            item.get("community")
+            or item.get("cluster")
+            or Path(file_path).parent.as_posix()
+            or "root"
+        )
 
         nodes.append(
             {
@@ -230,10 +272,16 @@ def build_or_load_graph(
     repo_path: Path,
     force_reindex: bool = False,
 ) -> dict[str, Any]:
-    cache_path = _cache_file(repo_id)
+    canonical_url, normalized_repo_id, normalized_repo_name = normalize_github_repo_url(repo_url)
+    effective_repo_id = repo_id or normalized_repo_id
+    effective_repo_name = repo_name or normalized_repo_name
+
+    cache_path = _cache_file(effective_repo_id)
     if cache_path.exists() and not force_reindex:
         snapshot = json.loads(cache_path.read_text(encoding="utf-8"))
         snapshot["cached"] = True
+        snapshot["repo_url"] = canonical_url
+        snapshot["repo_name"] = effective_repo_name
         return snapshot
 
     graph_json_path = _run_graphify_cli(repo_path)
@@ -278,9 +326,9 @@ def build_or_load_graph(
     inferred_count = len(edges) - extracted_count
 
     snapshot = {
-        "repo_id": repo_id,
-        "repo_name": repo_name,
-        "repo_url": repo_url,
+        "repo_id": effective_repo_id,
+        "repo_name": effective_repo_name,
+        "repo_url": canonical_url,
         "engine": engine_used,
         "cached": False,
         "node_count": len(nodes),
