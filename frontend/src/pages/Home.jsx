@@ -1,4 +1,4 @@
-
+import { analyzeRepo } from "../api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { GitBranch, ArrowRight, Code2 } from "lucide-react";
@@ -8,7 +8,7 @@ function Home() {
   const navigate = useNavigate();
   const [repoUrl, setRepoUrl] = useState("");
 
-const handleAnalyze = () => {
+const handleAnalyze = async () => {
   if (!repoUrl.trim()) {
     alert("Please enter a GitHub repository URL.");
     return;
@@ -28,9 +28,9 @@ const handleAnalyze = () => {
     <div className="home-page">
       <nav className="navbar">
         <div className="brand">
-          <Code2 size={25} />
-          <span>RepoGuide</span>
-        </div>
+  <img src="/favicon-32x32.png" alt="TrueTrace Logo" />
+  <span>TrueTrace</span>
+</div>
         <span className="nav-label">Open Source Intelligence</span>
       </nav>
 
